@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QuímicaLab: Misión Anhídridos</title>
+  <style>
+    :root {
+      --bg: #f0f9ff;
+      --card: #ffffff;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --green: #22c55e;
+      --green-dark: #16a34a;
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --amber: #f59e0b;
+      --purple: #8b5cf6;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header & Progress */
+    .top-bar {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .btn-icon {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      transition: width 0.35s ease;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .hearts { color: var(--red); }
+    .streak { color: var(--amber); }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+      border: 1px solid var(--border);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 { margin: 6px 0; font-size: 24px; line-height: 1.2; }
+    h2 { margin: 0 0 8px; font-size: 19px; }
+    p.sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+
+    .teacher-credit {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .teacher-credit strong { color: #0f172a; }
+
+    /* Menu Buttons */
+    .stage-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+
+    .stage-btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16);
+      transition: transform 0.1s ease;
+    }
+    .stage-btn:active { transform: translateY(2px); }
+    .stage-btn small { display: block; font-weight: 500; font-size: 12px; opacity: 0.92; margin-top: 2px; }
+
+    .s1 { background: #0ea5e9; }
+    .s2 { background: #22c55e; }
+    .s3 { background: #8b5cf6; }
+    .s4 { background: #f59e0b; }
+
+    .helper-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-outline {
+      flex: 1;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    /* Stage 1 Builder */
+    .target-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+      margin: 6px 0 4px;
+    }
+    .target-title span { color: var(--green-dark); }
+
+    .eq-dropzone {
+      min-height: 68px;
+      background: #f0f9ff;
+      border: 2px dashed #7dd3fc;
+      border-radius: 16px;
+      padding: 12px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 12px 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .placeholder { color: #94a3b8; font-size: 14px; font-weight: 600; }
+
+    .token-bank {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .token {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-bottom-width: 4px;
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      min-width: 48px;
+      text-align: center;
+      line-height: 1.1;
+    }
+    .token:active { transform: translateY(2px); border-bottom-width: 2px; }
+    .token.placed {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+      padding: 6px 10px;
+      font-size: 19px;
+    }
+    .token sup { font-size: 10px; color: #dc2626; font-weight: 900; margin-left: 1px; }
+    .token.placed sup { font-size: 10px; color: #dc2626; }
+    .token sub { font-size: 12px; }
+
+    .mini-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--red);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    /* Stage 2 One-line Balancer */
+    .balance-line {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+
+    .coef-btn {
+      width: 30px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px dashed #94a3b8;
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .coef-btn.filled {
+      border-style: solid;
+      border-color: var(--primary);
+      background: #e0f2fe;
+    }
+
+    .chem-term {
+      font-size: clamp(16px, 4.6vw, 22px);
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+    .chem-term sub { font-size: 0.7em; }
+    .chem-op {
+      font-size: clamp(15px, 4.2vw, 20px);
+      font-weight: 800;
+      color: var(--muted);
+      margin: 0 2px;
+    }
+    .chem-arrow {
+      font-size: clamp(16px, 4.4vw, 22px);
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin: 0 3px;
+    }
+
+    .atom-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .atom-box {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .atom-box.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .atom-box .val { display: block; font-size: 16px; font-weight: 900; margin-top: 3px; }
+
+    /* Stage 3 Quiz / Error Hunter / Match */
+    .big-formula {
+      font-size: 36px;
+      font-weight: 900;
+      text-align: center;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 12px 0;
+      color: var(--text);
+    }
+    .big-formula sub { font-size: 22px; }
+
+    .opt-list { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+
+    .opt-btn {
+      width: 100%;
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-bottom-width: 4px;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+    .opt-btn.selected { background: #e0f2fe; border-color: var(--primary); }
+    .opt-btn.correct { background: #dcfce7; border-color: var(--green); color: #166534; }
+    .opt-btn.wrong { background: #fee2e2; border-color: var(--red); color: #991b1b; }
+
+    .tf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .tf-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 15px 10px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+    }
+    .tf-true { background: var(--green); }
+    .tf-false { background: var(--red); }
+
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-item {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .match-item.selected { background: #e0f2fe; border-color: var(--primary); }
+    .match-item.done { background: #dcfce7; border-color: var(--green); color: #166534; opacity: 0.55; pointer-events: none; }
+    .match-item.bad { background: #fee2e2; border-color: var(--red); }
+
+    /* Action Buttons & Feedback */
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--green);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--green-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .btn-primary:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--green-dark); }
+    .btn-primary.blue { background: var(--primary); box-shadow: 0 4px 0 var(--primary-dark); }
+    .btn-primary.red { background: var(--red); box-shadow: 0 4px 0 var(--red-dark); }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+      display: none;
+    }
+    .feedback.ok { display: block; background: #dcfce7; color: #166534; border: 2px solid #86efac; }
+    .feedback.bad { display: block; background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .ref-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    .ref-table th, .ref-table td { border: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+    .ref-table th { background: #f1f5f9; font-weight: 800; }
+
+    .score-circle {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 10px auto;
+      font-size: 32px;
+      font-weight: 900;
+    }
+    .score-circle small { font-size: 12px; font-weight: 700; }
+
+    .hidden { display: none !important; }
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      padding-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top bar (hidden on home) -->
+    <div class="top-bar hidden" id="topBar">
+      <button class="btn-icon" onclick="goHome()" title="Volver al menú">✕</button>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="stats">
+        <span class="streak" id="streakText">🔥0</span>
+        <span class="hearts" id="heartsText">🧪3</span>
+      </div>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div class="card hero" id="homeScreen">
+      <div class="badge">Química Inorgánica • Secundaria</div>
+      <h1>🧪 QuímicaLab:<br>Misión Anhídridos</h1>
+      <p class="sub">Practica las 20 ecuaciones paso a paso desde tu celular: formulación con valencias en superíndice, balanceo en una línea y nomenclatura clásica.</p>
+
+      <div class="stage-list">
+        <button class="stage-btn s1" onclick="startStage(1)">
+          <div>1. Constructor de Ecuaciones<small>Arma la ecuación completa con valencias arriba</small></div>
+          <span>➜</span>
+        </button>
+        <button class="stage-btn s2" onclick="startStage(2)">
+          <div>2. Balanceo en Una Línea<small>Coeficientes del 2 al 4 (el 1 se sobreentiende)</small></div>
+          <span>➜</span>
+        </button>
+        <button class="stage-btn s3" onclick="startStage(3)">
+          <div>3. Nomenclatura Clásica<small>Quiz con racha, Caza de Errores y Emparejamiento</small></div>
+          <span>➜</span>
+        </button>
+        <button class="stage-btn s4" onclick="startStage(4)">
+          <div>4. Evaluación Final (10 Retos)<small>Nota sobre 100 puntos + boleta para enviar</small></div>
+          <span>🏆</span>
+        </button>
+      </div>
+
+      <div class="helper-row">
+        <button class="btn-outline" onclick="openModal('valencesModal')">📊 Tabla de Valencias</button>
+        <button class="btn-outline" onclick="openModal('equationsModal')">📘 Ver 20 Ecuaciones</button>
+      </div>
+
+      <div class="teacher-credit">
+        <strong>Profesora ELIZABETH AMPARO GONZALES CLAROS</strong><br>
+        Unidad Educativa "Silvio Sossa Aparicio" • Santa Cruz de la Sierra
+      </div>
+    </div>
+
+    <!-- PLAY SCREEN -->
+    <div class="card hidden" id="playScreen">
+      <div class="badge" id="stageBadge">ETAPA</div>
+      <div id="questionArea"></div>
+      <div class="feedback" id="feedbackBox"></div>
+      <button class="btn-primary" id="actionBtn" onclick="handleMainAction()">COMPROBAR</button>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="card hero hidden" id="resultScreen">
+      <div class="badge" id="resultBadge">¡Misión Completada!</div>
+      <h2 id="resultTitle">¡Excelente trabajo!</h2>
+      <div class="score-circle"><span id="scoreValue">100</span><small>/ 100 pts</small></div>
+      <p class="sub" id="resultSummary"></p>
+      <div id="errorReviewBox" style="text-align:left; margin-top:12px; font-size:13px;"></div>
+      <div class="teacher-credit">
+        <strong>Profesora ELIZABETH AMPARO GONZALES CLAROS</strong><br>
+        Unidad Educativa "Silvio Sossa Aparicio"
+      </div>
+      <button class="btn-primary blue" id="copyReportBtn" onclick="copyReport()">📋 COPIAR BOLETA PARA WHATSAPP</button>
+      <button class="btn-primary" onclick="goHome()">VOLVER AL MENÚ</button>
+    </div>
+
+    <footer>QuímicaLab: Misión Anhídridos • Profesora ELIZABETH AMPARO GONZALES CLAROS</footer>
+  </div>
+
+  <!-- MODAL: TABLA DE VALENCIAS -->
+  <div class="modal-bg" id="valencesModal" onclick="if(event.target===this) closeModal('valencesModal')">
+    <div class="modal">
+      <h2>📊 Tabla Rápida de Valencias</h2>
+      <table class="ref-table">
+        <tr><th>Familia</th><th>No Metales</th><th>Valencias (+)</th></tr>
+        <tr><td>Halógenos</td><td>Cl, Br, I</td><td>+1 (hipo..oso), +3 (..oso), +5 (..ico), +7 (per..ico)</td></tr>
+        <tr><td>Anfígenos</td><td>S, Se, Te</td><td>+2 (hipo..oso), +4 (..oso), +6 (..ico)</td></tr>
+        <tr><td>Nitrogenoides</td><td>N, P, As, Sb</td><td>+3 (..oso), +5 (..ico)</td></tr>
+        <tr><td>Carbonoides</td><td>C, Si</td><td>+2 (..oso), +4 (..ico) / Si: +4 (..ico)</td></tr>
+      </table>
+      <p class="sub" style="margin-top:8px;">El <strong>Oxígeno (O)</strong> siempre trabaja con valencia <strong>-2</strong> en los anhídridos. Si las valencias son pares, se simplifican antes de cruzar.</p>
+      <button class="btn-primary blue" onclick="closeModal('valencesModal')">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: 20 ECUACIONES -->
+  <div class="modal-bg" id="equationsModal" onclick="if(event.target===this) closeModal('equationsModal')">
+    <div class="modal">
+      <h2>📘 Las 20 Ecuaciones de Anhídridos</h2>
+      <div id="equationsTableWrap"></div>
+      <button class="btn-primary blue" onclick="closeModal('equationsModal')">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    // Banco de 20 ecuaciones reales con coeficientes entre 1 (implícito) y 4
+    const EQUATIONS = [
+      // Halógenos (Cl2, Br2, I2)
+      { id: 1, family: "Halógenos", name: "Anhídrido hipocloroso", nmSym: "Cl", nmSub: 2, nmVal: "+1", nmAtomsPerMol: 2, oAtomsPerMol: 2, pSym: "Cl2O", pHtml: "Cl<sub>2</sub>O", pNm: 2, pO: 1, c1: 2, c2: 1, c3: 2, tip: "Cl (+1) y O (-2) cruzan y queda Cl₂O. Se balancea: 2Cl₂ + O₂ → 2Cl₂O." },
+      { id: 2, family: "Halógenos", name: "Anhídrido cloroso", nmSym: "Cl", nmSub: 2, nmVal: "+3", nmAtomsPerMol: 2, oAtomsPerMol: 2, pSym: "Cl2O3", pHtml: "Cl<sub>2</sub>O<sub>3</sub>", pNm: 2, pO: 3, c1: 2, c2: 3, c3: 2, tip: "Cl (+3) y O (-2) cruzan y queda Cl₂O₃. Se balancea: 2Cl₂ + 3O₂ → 2Cl₂O₃." },
+      { id: 3, family: "Halógenos", name: "Anhídrido hipobromoso", nmSym: "Br", nmSub: 2, nmVal: "+1", nmAtomsPerMol: 2, oAtomsPerMol: 2, pSym: "Br2O", pHtml: "Br<sub>2</sub>O", pNm: 2, pO: 1, c1: 2, c2: 1, c3: 2, tip: "Br (+1) y O (-2) cruzan y queda Br₂O." },
+      { id: 4, family: "Halógenos", name: "Anhídrido bromoso", nmSym: "Br", nmSub: 2, nmVal: "+3", nmAtomsPerMol: 2, oAtomsPerMol: 2, pSym: "Br2O3", pHtml: "Br<sub>2</sub>O<sub>3</sub>", pNm: 2, pO: 3, c1: 2, c2: 3, c3: 2, tip: "Br (+3) y O (-2) cruzan y queda Br₂O₃." },
+      { id: 5, family: "Halógenos", name: "Anhídrido hipoyodoso", nmSym: "I", nmSub: 2, nmVal: "+1", nmAtomsPerMol: 2, oAtomsPerMol: 2, pSym: "I2O", pHtml: "I<sub>2</sub>O", pNm: 2, pO: 1, c1: 2, c2: 1, c3: 2, tip: "I (+1) y O (-2) cruzan y queda I₂O." },
+      { id: 6, family: "Halógenos", name: "Anhídrido yodoso", nmSym: "I", nmSub: 2, nmVal: "+3", nmAtomsPerMol: 2, oAtomsPerMol: 2, pSym: "I2O3", pHtml: "I<sub>2</sub>O<sub>3</sub>", pNm: 2, pO: 3, c1: 2, c2: 3, c3: 2, tip: "I (+3) y O (-2) cruzan y queda I₂O₃." },
+      // Anfígenos (S, Se, Te)
+      { id: 7, family: "Anfígenos", name: "Anhídrido hiposulfuroso", nmSym: "S", nmSub: 1, nmVal: "+2", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "SO", pHtml: "SO", pNm: 1, pO: 1, c1: 2, c2: 1, c3: 2, tip: "S (+2) y O (-2) se simplifican a 1:1 → SO." },
+      { id: 8, family: "Anfígenos", name: "Anhídrido sulfuroso", nmSym: "S", nmSub: 1, nmVal: "+4", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "SO2", pHtml: "SO<sub>2</sub>", pNm: 1, pO: 2, c1: 1, c2: 1, c3: 1, tip: "S (+4) y O (-2) se simplifican a 2:1 y cruzan → SO₂." },
+      { id: 9, family: "Anfígenos", name: "Anhídrido sulfúrico", nmSym: "S", nmSub: 1, nmVal: "+6", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "SO3", pHtml: "SO<sub>3</sub>", pNm: 1, pO: 3, c1: 2, c2: 3, c3: 2, tip: "S (+6) y O (-2) se simplifican a 3:1 y cruzan → SO₃." },
+      { id: 10, family: "Anfígenos", name: "Anhídrido hiposelenioso", nmSym: "Se", nmSub: 1, nmVal: "+2", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "SeO", pHtml: "SeO", pNm: 1, pO: 1, c1: 2, c2: 1, c3: 2, tip: "Se (+2) y O (-2) se simplifican a 1:1 → SeO." },
+      { id: 11, family: "Anfígenos", name: "Anhídrido selenioso", nmSym: "Se", nmSub: 1, nmVal: "+4", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "SeO2", pHtml: "SeO<sub>2</sub>", pNm: 1, pO: 2, c1: 1, c2: 1, c3: 1, tip: "Se (+4) y O (-2) se simplifican → SeO₂." },
+      { id: 12, family: "Anfígenos", name: "Anhídrido selénico", nmSym: "Se", nmSub: 1, nmVal: "+6", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "SeO3", pHtml: "SeO<sub>3</sub>", pNm: 1, pO: 3, c1: 2, c2: 3, c3: 2, tip: "Se (+6) y O (-2) se simplifican → SeO₃." },
+      { id: 13, family: "Anfígenos", name: "Anhídrido teluroso", nmSym: "Te", nmSub: 1, nmVal: "+4", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "TeO2", pHtml: "TeO<sub>2</sub>", pNm: 1, pO: 2, c1: 1, c2: 1, c3: 1, tip: "Te (+4) y O (-2) se simplifican → TeO₂." },
+      { id: 14, family: "Anfígenos", name: "Anhídrido telúrico", nmSym: "Te", nmSub: 1, nmVal: "+6", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "TeO3", pHtml: "TeO<sub>3</sub>", pNm: 1, pO: 3, c1: 2, c2: 3, c3: 2, tip: "Te (+6) y O (-2) se simplifican → TeO₃." },
+      // Nitrogenoides (N2, P, As, Sb)
+      { id: 15, family: "Nitrogenoides", name: "Anhídrido nitroso", nmSym: "N", nmSub: 2, nmVal: "+3", nmAtomsPerMol: 2, oAtomsPerMol: 2, pSym: "N2O3", pHtml: "N<sub>2</sub>O<sub>3</sub>", pNm: 2, pO: 3, c1: 2, c2: 3, c3: 2, tip: "N (+3) y O (-2) cruzan → N₂O₃." },
+      { id: 16, family: "Nitrogenoides", name: "Anhídrido fosforoso", nmSym: "P", nmSub: 1, nmVal: "+3", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "P2O3", pHtml: "P<sub>2</sub>O<sub>3</sub>", pNm: 2, pO: 3, c1: 4, c2: 3, c3: 2, tip: "P (+3) y O (-2) cruzan → P₂O₃. Balanceo: 4P + 3O₂ → 2P₂O₃." },
+      { id: 17, family: "Nitrogenoides", name: "Anhídrido arsenioso", nmSym: "As", nmSub: 1, nmVal: "+3", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "As2O3", pHtml: "As<sub>2</sub>O<sub>3</sub>", pNm: 2, pO: 3, c1: 4, c2: 3, c3: 2, tip: "As (+3) y O (-2) cruzan → As₂O₃. Balanceo: 4As + 3O₂ → 2As₂O₃." },
+      { id: 18, family: "Nitrogenoides", name: "Anhídrido antimonioso", nmSym: "Sb", nmSub: 1, nmVal: "+3", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "Sb2O3", pHtml: "Sb<sub>2</sub>O<sub>3</sub>", pNm: 2, pO: 3, c1: 4, c2: 3, c3: 2, tip: "Sb (+3) y O (-2) cruzan → Sb₂O₃. Balanceo: 4Sb + 3O₂ → 2Sb₂O₃." },
+      // Carbonoides (C, Si)
+      { id: 19, family: "Carbonoides", name: "Anhídrido carbonoso", nmSym: "C", nmSub: 1, nmVal: "+2", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "CO", pHtml: "CO", pNm: 1, pO: 1, c1: 2, c2: 1, c3: 2, tip: "C (+2) y O (-2) se simplifican a 1:1 → CO." },
+      { id: 20, family: "Carbonoides", name: "Anhídrido carbónico", nmSym: "C", nmSub: 1, nmVal: "+4", nmAtomsPerMol: 1, oAtomsPerMol: 2, pSym: "CO2", pHtml: "CO<sub>2</sub>", pNm: 1, pO: 2, c1: 1, c2: 1, c3: 1, tip: "C (+4) y O (-2) se simplifican a 2:1 → CO₂." }
+    ];
+
+    // State
+    let currentStage = 0;
+    let queue = [];
+    let qIndex = 0;
+    let totalInitial = 0;
+    let hearts = 3;
+    let streak = 0;
+    let correctCount = 0;
+    let wrongLog = [];
+    let modeState = "answer"; // "answer" | "next"
+
+    // Per-question temp state
+    let builtTokens = [];
+    let coefs = [1, 1, 1];
+    let selectedOption = null;
+    let errorHunterStep = 1;
+    let errorHunterIsFalse = false;
+    let errorHunterFix = null;
+    let matchSelectedLeft = null;
+    let matchDone = 0;
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function nmReactantHtml(eq, withVal = true) {
+      const sub = eq.nmSub > 1 ? `<sub>${eq.nmSub}</sub>` : "";
+      const sup = withVal ? `<sup>${eq.nmVal}</sup>` : "";
+      return `${eq.nmSym}${sub}${sup}`;
+    }
+
+    function oReactantHtml(withVal = true) {
+      return `O<sub>2</sub>${withVal ? `<sup>-2</sup>` : ""}`;
+    }
+
+    function buildEquationsTable() {
+      let html = `<table class="ref-table"><tr><th>Nombre Clásico</th><th>Ecuación Balanceada</th></tr>`;
+      EQUATIONS.forEach(eq => {
+        const c1 = eq.c1 > 1 ? eq.c1 : "";
+        const c2 = eq.c2 > 1 ? eq.c2 : "";
+        const c3 = eq.c3 > 1 ? eq.c3 : "";
+        html += `<tr><td>${eq.name}</td><td><b>${c1}${nmReactantHtml(eq, false)} + ${c2}${oReactantHtml(false)} → ${c3}${eq.pHtml}</b></td></tr>`;
+      });
+      html += `</table>`;
+      document.getElementById("equationsTableWrap").innerHTML = html;
+    }
+
+    function goHome() {
+      document.getElementById("topBar").classList.add("hidden");
+      document.getElementById("playScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("homeScreen").classList.remove("hidden");
+    }
+
+    function startStage(stage) {
+      currentStage = stage;
+      hearts = 3;
+      streak = 0;
+      correctCount = 0;
+      wrongLog = [];
+      qIndex = 0;
+
+      if (stage === 1) {
+        queue = shuffle(EQUATIONS).slice(0, 6).map(eq => ({ type: "build", eq }));
+      } else if (stage === 2) {
+        queue = shuffle(EQUATIONS).slice(0, 6).map(eq => ({ type: "balance", eq }));
+      } else if (stage === 3) {
+        const pool = shuffle(EQUATIONS);
+        queue = [
+          { type: "quiz", eq: pool[0] },
+          { type: "error", eq: pool[1] },
+          { type: "quiz", eq: pool[2] },
+          { type: "match", eqs: pool.slice(3, 7) },
+          { type: "error", eq: pool[7] },
+          { type: "quiz", eq: pool[8] }
+        ];
+      } else {
+        // Evaluación final de 10 retos mixtos
+        const pool = shuffle(EQUATIONS);
+        queue = [
+          { type: "build", eq: pool[0] },
+          { type: "build", eq: pool[1] },
+          { type: "build", eq: pool[2] },
+          { type: "balance", eq: pool[3] },
+          { type: "balance", eq: pool[4] },
+          { type: "balance", eq: pool[5] },
+          { type: "quiz", eq: pool[6] },
+          { type: "quiz", eq: pool[7] },
+          { type: "error", eq: pool[8] },
+          { type: "quiz", eq: pool[9] }
+        ];
+      }
+
+      totalInitial = queue.length;
+      document.getElementById("homeScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("topBar").classList.remove("hidden");
+      document.getElementById("playScreen").classList.remove("hidden");
+      updateTopBar();
+      renderQuestion();
+    }
+
+    function updateTopBar() {
+      const pct = Math.min(100, Math.round((qIndex / totalInitial) * 100));
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("streakText").textContent = `🔥${streak}`;
+      document.getElementById("heartsText").textContent = currentStage === 4 ? "📝" : `🧪${hearts}`;
+    }
+
+    function resetFeedbackAndBtn(label = "COMPROBAR", show = true) {
+      modeState = "answer";
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback";
+      fb.innerHTML = "";
+      const btn = document.getElementById("actionBtn");
+      btn.textContent = label;
+      btn.className = "btn-primary";
+      btn.classList.toggle("hidden", !show);
+    }
+
+    function renderQuestion() {
+      if (qIndex >= queue.length) {
+        showResults();
+        return;
+      }
+      updateTopBar();
+      const item = queue[qIndex];
+      const badge = document.getElementById("stageBadge");
+      const stageNames = { 1: "ETAPA 1 • CONSTRUCTOR DE ECUACIONES", 2: "ETAPA 2 • BALANCEO EN UNA LÍNEA", 3: "ETAPA 3 • NOMENCLATURA CLÁSICA", 4: `EVALUACIÓN FINAL • RETO ${qIndex + 1} DE ${totalInitial}` };
+      badge.textContent = stageNames[currentStage];
+
+      if (item.type === "build") renderBuild(item.eq);
+      else if (item.type === "balance") renderBalance(item.eq);
+      else if (item.type === "quiz") renderQuiz(item.eq);
+      else if (item.type === "error") renderErrorHunter(item.eq);
+      else if (item.type === "match") renderMatch(item.eqs);
+    }
+
+    /* -------- ETAPA 1: CONSTRUCTOR CON VALENCIAS EN SUPERÍNDICE -------- */
+    function renderBuild(eq) {
+      builtTokens = [];
+      resetFeedbackAndBtn("COMPROBAR", true);
+
+      const expected = [
+        { id: "nm", html: nmReactantHtml(eq, true) },
+        { id: "plus", html: "+" },
+        { id: "o2", html: oReactantHtml(true) },
+        { id: "arrow", html: "→" },
+        { id: "prod", html: eq.pHtml }
+      ];
+
+      // Distractores realistas
+      const wrongVal = eq.nmVal === "+3" ? "+5" : eq.nmVal === "+4" ? "+6" : eq.nmVal === "+1" ? "+3" : "+2";
+      const wrongProd = eq.pHtml.includes("<sub>3</sub>") ? eq.pHtml.replace("3", "2") : eq.pHtml + "<sub>2</sub>";
+      const bank = shuffle([
+        ...expected,
+        { id: "nm_bad", html: `${eq.nmSym}${eq.nmSub > 1 ? `<sub>${eq.nmSub}</sub>` : ""}<sup>${wrongVal}</sup>` },
+        { id: "prod_bad", html: wrongProd }
+      ]);
+
+      const area = document.getElementById("questionArea");
+      area.innerHTML = `
+        <div class="target-title">Forma la ecuación: <span>${eq.name}</span></div>
+        <p class="sub">Toca las fichas en orden para armar toda la ecuación (con valencias pequeñitas arriba).</p>
+        <div class="eq-dropzone" id="dropzone"><span class="placeholder">Toca las fichas en orden...</span></div>
+        <div class="mini-actions">
+          <button class="link-btn" style="color:#64748b" onclick="clearTokens()">🗑️ Limpiar todo</button>
+          <button class="link-btn" onclick="popToken()">⌫ Borrar último</button>
+        </div>
+        <div class="token-bank" id="tokenBank"></div>
+      `;
+
+      const bankEl = document.getElementById("tokenBank");
+      bank.forEach((tok, idx) => {
+        const b = document.createElement("button");
+        b.className = "token";
+        b.innerHTML = tok.html;
+        b.onclick = () => {
+          if (modeState !== "answer") return;
+          builtTokens.push({ ...tok, bankBtn: b });
+          b.disabled = true;
+          b.style.opacity = "0.35";
+          updateDropzone();
+        };
+        bankEl.appendChild(b);
+      });
+    }
+
+    function updateDropzone() {
+      const dz = document.getElementById("dropzone");
+      if (!builtTokens.length) {
+        dz.innerHTML = `<span class="placeholder">Toca las fichas en orden...</span>`;
+        return;
+      }
+      dz.innerHTML = builtTokens.map(t => `<span class="token placed">${t.html}</span>`).join("");
+    }
+
+    function popToken() {
+      if (modeState !== "answer" || !builtTokens.length) return;
+      const last = builtTokens.pop();
+      if (last.bankBtn) { last.bankBtn.disabled = false; last.bankBtn.style.opacity = "1"; }
+      updateDropzone();
+    }
+
+    function clearTokens() {
+      if (modeState !== "answer") return;
+      builtTokens.forEach(t => { if (t.bankBtn) { t.bankBtn.disabled = false; t.bankBtn.style.opacity = "1"; } });
+      builtTokens = [];
+      updateDropzone();
+    }
+
+    /* -------- ETAPA 2: BALANCEO EN UNA LÍNEA (2, 3, 4 y 1 implícito) -------- */
+    function renderBalance(eq) {
+      coefs = [1, 1, 1];
+      resetFeedbackAndBtn("COMPROBAR", true);
+
+      const area = document.getElementById("questionArea");
+      area.innerHTML = `
+        <h2>Balancea: ${eq.name}</h2>
+        <p class="sub">Toca los casilleros para elegir <b>2, 3 o 4</b>. Si queda vacío, se sobreentiende el 1.</p>
+        <div class="balance-line">
+          <button class="coef-btn" id="coef0" onclick="cycleCoef(0)"></button>
+          <span class="chem-term">${nmReactantHtml(eq, false)}</span>
+          <span class="chem-op">+</span>
+          <button class="coef-btn" id="coef1" onclick="cycleCoef(1)"></button>
+          <span class="chem-term">O<sub>2</sub></span>
+          <span class="chem-arrow">→</span>
+          <button class="coef-btn" id="coef2" onclick="cycleCoef(2)"></button>
+          <span class="chem-term">${eq.pHtml}</span>
+        </div>
+        <div class="atom-board">
+          <div class="atom-box" id="boxNm">${eq.nmSym} (No metal)<span class="val" id="valNm">0 = 0</span></div>
+          <div class="atom-box" id="boxO">O (Oxígeno)<span class="val" id="valO">0 = 0</span></div>
+        </div>
+      `;
+      updateAtomCounts(eq);
+    }
+
+    function cycleCoef(idx) {
+      if (modeState !== "answer") return;
+      coefs[idx] = coefs[idx] >= 4 ? 1 : coefs[idx] + 1;
+      const btn = document.getElementById(`coef${idx}`);
+      btn.textContent = coefs[idx] === 1 ? "" : coefs[idx];
+      btn.classList.toggle("filled", coefs[idx] > 1);
+      updateAtomCounts(queue[qIndex].eq);
+    }
+
+    function updateAtomCounts(eq) {
+      const leftNm = coefs[0] * eq.nmAtomsPerMol;
+      const rightNm = coefs[2] * eq.pNm;
+      const leftO = coefs[1] * eq.oAtomsPerMol;
+      const rightO = coefs[2] * eq.pO;
+
+      document.getElementById("valNm").textContent = `${leftNm}  ⇄  ${rightNm}`;
+      document.getElementById("valO").textContent = `${leftO}  ⇄  ${rightO}`;
+      document.getElementById("boxNm").classList.toggle("ok", leftNm === rightNm);
+      document.getElementById("boxO").classList.toggle("ok", leftO === rightO);
+    }
+
+    /* -------- ETAPA 3A: QUIZ NOMENCLATURA CLÁSICA -------- */
+    function renderQuiz(eq) {
+      selectedOption = null;
+      resetFeedbackAndBtn("COMPROBAR", true);
+      const others = shuffle(EQUATIONS.filter(x => x.id !== eq.id)).slice(0, 3).map(x => x.name);
+      const options = shuffle([eq.name, ...others]);
+
+      const area = document.getElementById("questionArea");
+      area.innerHTML = `
+        <h2>¿Cómo se llama en Nomenclatura Clásica?</h2>
+        <div class="big-formula">${eq.pHtml}</div>
+        <div class="opt-list" id="optList"></div>
+      `;
+      const list = document.getElementById("optList");
+      options.forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          if (modeState !== "answer") return;
+          selectedOption = opt;
+          [...list.children].forEach(c => c.classList.remove("selected"));
+          b.classList.add("selected");
+        };
+        list.appendChild(b);
+      });
+    }
+
+    /* -------- ETAPA 3B: CAZADOR DE ERRORES -------- */
+    function renderErrorHunter(eq) {
+      errorHunterStep = 1;
+      errorHunterFix = null;
+      errorHunterIsFalse = Math.random() < 0.65;
+      const fake = shuffle(EQUATIONS.filter(x => x.id !== eq.id && x.family === eq.family))[0] || EQUATIONS[0];
+      const shownName = errorHunterIsFalse ? fake.name : eq.name;
+
+      resetFeedbackAndBtn("COMPROBAR", false);
+      const area = document.getElementById("questionArea");
+      area.innerHTML = `
+        <h2>Cazador de Errores</h2>
+        <p class="sub">¿Esta relación fórmula-nombre es correcta?</p>
+        <div class="big-formula">${eq.pHtml}<div style="font-size:18px; color:#0284c7; margin-top:6px;">${shownName}</div></div>
+        <div class="tf-row" id="tfRow">
+          <button class="tf-btn tf-true" onclick="checkErrorHunter(false)">✓ CORRECTO</button>
+          <button class="tf-btn tf-false" onclick="checkErrorHunter(true)">✕ TIENE ERROR</button>
+        </div>
+        <div id="fixArea"></div>
+      `;
+    }
+
+    function checkErrorHunter(userSaidError) {
+      if (modeState !== "answer") return;
+      const eq = queue[qIndex].eq;
+      if (userSaidError === errorHunterIsFalse) {
+        if (!errorHunterIsFalse) {
+          finishQuestion(true, `¡Exacto! ${eq.pSym} corresponde correctamente a <b>${eq.name}</b>.`);
+        } else {
+          // Pedir la corrección
+          document.getElementById("tfRow").classList.add("hidden");
+          const others = shuffle(EQUATIONS.filter(x => x.id !== eq.id)).slice(0, 2).map(x => x.name);
+          const choices = shuffle([eq.name, ...others]);
+          const fixArea = document.getElementById("fixArea");
+          fixArea.innerHTML = `<p class="sub" style="margin-top:10px;"><b>¡Bien visto!</b> Ahora elige el nombre correcto:</p><div class="opt-list" id="fixList"></div>`;
+          const list = document.getElementById("fixList");
+          choices.forEach(c => {
+            const b = document.createElement("button");
+            b.className = "opt-btn";
+            b.textContent = c;
+            b.onclick = () => {
+              if (c === eq.name) finishQuestion(true, `¡Perfecto! La forma correcta es <b>${eq.name}</b>.`);
+              else finishQuestion(false, `El nombre correcto de ${eq.pSym} es <b>${eq.name}</b>.`);
+            };
+            list.appendChild(b);
+          });
+        }
+      } else {
+        finishQuestion(false, `Atención: la fórmula ${eq.pSym} se llama <b>${eq.name}</b>.`);
+      }
+    }
+
+    /* -------- ETAPA 3C: EMPAREJAMIENTO RELÁMPAGO -------- */
+    function renderMatch(eqs) {
+      matchSelectedLeft = null;
+      matchDone = 0;
+      resetFeedbackAndBtn("SIGUIENTE", false);
+      const left = shuffle(eqs);
+      const right = shuffle(eqs);
+
+      const area = document.getElementById("questionArea");
+      area.innerHTML = `
+        <h2>Emparejamiento Relámpago</h2>
+        <p class="sub">Toca una fórmula de la izquierda y su nombre correcto a la derecha.</p>
+        <div class="match-grid">
+          <div class="match-col" id="mLeft"></div>
+          <div class="match-col" id="mRight"></div>
+        </div>
+      `;
+      const mL = document.getElementById("mLeft");
+      const mR = document.getElementById("mRight");
+      left.forEach(eq => {
+        const b = document.createElement("button");
+        b.className = "match-item";
+        b.innerHTML = eq.pHtml;
+        b.onclick = () => {
+          [...mL.children].forEach(c => c.classList.remove("selected"));
+          b.classList.add("selected");
+          matchSelectedLeft = { id: eq.id, el: b };
+        };
+        mL.appendChild(b);
+      });
+      right.forEach(eq => {
+        const b = document.createElement("button");
+        b.className = "match-item";
+        b.textContent = eq.name;
+        b.onclick = () => {
+          if (!matchSelectedLeft) return;
+          if (matchSelectedLeft.id === eq.id) {
+            matchSelectedLeft.el.classList.remove("selected");
+            matchSelectedLeft.el.classList.add("done");
+            b.classList.add("done");
+            matchSelectedLeft = null;
+            matchDone++;
+            if (matchDone === eqs.length) {
+              finishQuestion(true, "¡Excelente! Emparejaste las 4 fórmulas sin errores.");
+            }
+          } else {
+            b.classList.add("bad");
+            setTimeout(() => b.classList.remove("bad"), 350);
+          }
+        };
+        mR.appendChild(b);
+      });
+    }
+
+    /* -------- VALIDACIÓN PRINCIPAL -------- */
+    function handleMainAction() {
+      if (modeState === "next") {
+        qIndex++;
+        renderQuestion();
+        return;
+      }
+
+      const item = queue[qIndex];
+      if (item.type === "build") {
+        const eq = item.eq;
+        if (builtTokens.length < 5) {
+          alert("Completa los 5 bloques de la ecuación antes de comprobar.");
+          return;
+        }
+        const ok = builtTokens.map(t => t.id).join(",") === "nm,plus,o2,arrow,prod";
+        finishQuestion(ok, ok ? `¡Excelente! Ecuación correcta: ${nmReactantHtml(eq, true)} + ${oReactantHtml(true)} → ${eq.pHtml}.` : eq.tip);
+      } else if (item.type === "balance") {
+        const eq = item.eq;
+        const ok = (coefs[0] === eq.c1 && coefs[1] === eq.c2 && coefs[2] === eq.c3);
+        const c1 = eq.c1 > 1 ? eq.c1 : "";
+        const c2 = eq.c2 > 1 ? eq.c2 : "";
+        const c3 = eq.c3 > 1 ? eq.c3 : "";
+        finishQuestion(ok, ok ? `¡Perfecto! Balanceo correcto: <b>${c1}${nmReactantHtml(eq, false)} + ${c2}O<sub>2</sub> → ${c3}${eq.pHtml}</b>.` : `Revisa los coeficientes. La ecuación balanceada es: <b>${c1}${nmReactantHtml(eq, false)} + ${c2}O<sub>2</sub> → ${c3}${eq.pHtml}</b>.`);
+      } else if (item.type === "quiz") {
+        if (!selectedOption) {
+          alert("Selecciona una opción antes de comprobar.");
+          return;
+        }
+        const ok = selectedOption === item.eq.name;
+        finishQuestion(ok, ok ? `¡Correcto! ${item.eq.pSym} es <b>${item.eq.name}</b>.` : `Incorrecto. ${item.eq.pSym} se llama <b>${item.eq.name}</b>.`);
+      }
+    }
+
+    function finishQuestion(isOk, msg) {
+      const fb = document.getElementById("feedbackBox");
+      const btn = document.getElementById("actionBtn");
+      fb.innerHTML = msg;
+      fb.className = `feedback ${isOk ? "ok" : "bad"}`;
+
+      if (isOk) {
+        streak++;
+        correctCount++;
+      } else {
+        streak = 0;
+        if (currentStage !== 4) {
+          hearts = Math.max(0, hearts - 1);
+          // Repetición inteligente al final de la ronda
+          queue.push(queue[qIndex]);
+        }
+        const label = queue[qIndex].eq ? `${queue[qIndex].eq.name} (${queue[qIndex].eq.pSym})` : "Emparejamiento";
+        if (!wrongLog.includes(label)) wrongLog.push(label);
+      }
+
+      modeState = "next";
+      btn.textContent = "CONTINUAR";
+      btn.className = `btn-primary ${isOk ? "" : "red"}`;
+      btn.classList.remove("hidden");
+      updateTopBar();
+    }
+
+    /* -------- RESULTADOS Y BOLETA -------- */
+    function showResults() {
+      document.getElementById("playScreen").classList.add("hidden");
+      document.getElementById("topBar").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      const score = Math.min(100, Math.round((correctCount / totalInitial) * 100));
+      document.getElementById("scoreValue").textContent = score;
+      document.getElementById("resultTitle").textContent = score >= 80 ? "¡Dominio Excelente!" : score >= 51 ? "¡Buen Avance!" : "¡Sigue Practicando!";
+      document.getElementById("resultSummary").textContent = `Aciertos en el primer intento: ${correctCount} de ${totalInitial}.`;
+
+      const errBox = document.getElementById("errorReviewBox");
+      if (wrongLog.length) {
+        errBox.innerHTML = `<strong>Para reforzar:</strong><ul style="margin:6px 0 0; padding-left:18px;">${wrongLog.map(w => `<li>${w}</li>`).join("")}</ul>`;
+      } else {
+        errBox.innerHTML = `<div style="text-align:center; color:#16a34a; font-weight:800;">¡Cero errores! Completaste toda la misión impecable.</div>`;
+      }
+    }
+
+    function copyReport() {
+      const score = document.getElementById("scoreValue").textContent;
+      const stageTxt = currentStage === 4 ? "Evaluación Final" : `Etapa ${currentStage}`;
+      const text = `🧪 QuímicaLab: Misión Anhídridos\n📌 ${stageTxt}\n✅ Nota: ${score}/100 pts\n👩‍🏫 Profesora ELIZABETH AMPARO GONZALES CLAROS\n🏫 U.E. "Silvio Sossa Aparicio"`;
+      navigator.clipboard?.writeText(text).then(() => {
+        const b = document.getElementById("copyReportBtn");
+        b.textContent = "✓ BOLETA COPIADA";
+        setTimeout(() => b.textContent = "📋 COPIAR BOLETA PARA WHATSAPP", 2000);
+      }).catch(() => alert(text));
+    }
+
+    buildEquationsTable();
+  </script>
+</body>
+</html>
